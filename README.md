@@ -1,0 +1,14 @@
+# Drone Show Sim
+
+Milestone 1 renders a sphere of 1,000 lights above a procedural waterfront.
+Serve this directory with any static server, for example
+`python3 -m http.server 8000`, and visit http://localhost:8000.
+A WebGL 2 browser and network access to jsDelivr are required. No build step.
+
+Drag to orbit and scroll or pinch to zoom. Space toggles animation,
+R resets the camera, H hides or restores controls, and F toggles fullscreen.
+Click or tap the scene to restore hidden controls.
+
+The ripples sample the scene in screen space. At elevated camera angles
+the drones render separately to keep the water from obscuring the formation,
+so the drone reflection is visible from low viewpoints only.
