@@ -1,3 +1,4 @@
+import {createFlight} from './choreography.js';
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -24,13 +25,12 @@ controls.update();
 controls.saveState();
 harbor(scene);
 
-const count=1000, xyz=[];
-for(let i=0;i<count;i++){
-  const y=1-(2*i+1)/count, r=Math.sqrt(1-y*y), a=i*Math.PI*(3-Math.sqrt(5));
-  xyz.push(39*r*Math.cos(a),39*y,39*r*Math.sin(a));
-}
+const flight=createFlight(1000);
+export const selectFormation=flight.select;
 const geometry=new T.BufferGeometry();
-geometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+const position=new T.BufferAttribute(flight.positions,3).setUsage(T.DynamicDrawUsage);
+geometry.setAttribute('position',position);
+geometry.boundingSphere=new T.Sphere(new T.Vector3(),75);
 const uniforms={time:{value:0},size:{value:1}};
 const drones=new T.Points(geometry,new T.ShaderMaterial({
   uniforms,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
@@ -39,8 +39,8 @@ const drones=new T.Points(geometry,new T.ShaderMaterial({
     varying vec3 tint;
     void main(){
       vec3 p=position;
-      p.y+=.35*sin(time*(1.1+.012*p.z)+p.x*8.);
-      p.x+=.15*sin(time*.8+p.y*2.);
+      p.y+=.35*sin(time*(1.1+.012*p.z)+float(gl_VertexID)*2.4);
+      p.x+=.15*sin(time*.8+float(gl_VertexID)*1.7);
       vec4 view=modelViewMatrix*vec4(p,1.);
       gl_Position=projectionMatrix*view;
       gl_PointSize=size*clamp(220./-view.z,.65,2.);
@@ -91,7 +91,9 @@ window.addEventListener('resize',resize);
 let paused=false, last=performance.now();
 const edge=new T.Vector3();
 renderer.setAnimationLoop(now=>{
-  if(!paused) uniforms.time.value+=Math.min(.1,(now-last)/1000);
+  const dt=paused || document.hidden ? 0 : Math.min(.5,(now-last)/1000);
+  uniforms.time.value+=dt;
+  if(flight.advance(dt)) position.needsUpdate=true;
   last=now;
   controls.update();
   waves.uniforms.time.value=uniforms.time.value;

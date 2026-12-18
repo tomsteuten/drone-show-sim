@@ -1,9 +1,13 @@
 # Drone Show Sim
 
-Milestone 1 renders a sphere of 1,000 lights above a procedural waterfront.
+Milestone 2 includes nine formations of 1,000 lights above a procedural waterfront.
 Serve this directory with any static server, for example
 `python3 -m http.server 8000`, and visit http://localhost:8000.
 A WebGL 2 browser and network access to jsDelivr are required. No build step.
+
+Select a thumbnail, press 1–9, or use the left and right arrow keys to change formations.
+Selections start a 3.6-second flight, resuming animation if paused. You can
+change direction mid-flight. Swipe the picker horizontally on narrow screens.
 
 Drag to orbit and scroll or pinch to zoom. Space toggles animation,
 R resets the camera, H hides or restores controls, and F toggles fullscreen.
